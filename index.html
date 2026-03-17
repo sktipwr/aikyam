@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aikyam — Theme Workshop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:#0C0C0E;min-height:100vh;color:#fff;overflow-x:hidden}
+
+    /* Ambient */
+    .ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .orb{position:absolute;border-radius:50%;filter:blur(130px);opacity:.1;animation:orbF 25s ease-in-out infinite}
+    .orb-1{width:600px;height:600px;background:#E89B2D;top:-200px;left:-100px}
+    .orb-2{width:500px;height:500px;background:#0D7377;bottom:-150px;right:-100px;animation-delay:-12s}
+    @keyframes orbF{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-50px) scale(1.06)}66%{transform:translate(-25px,30px) scale(.94)}}
+
+    /* ─── Top Bar (fixed) ─── */
+    .topbar{
+      position:fixed;top:0;left:0;right:0;z-index:100;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:16px 32px;
+      background:rgba(12,12,14,.85);
+      backdrop-filter:blur(20px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .topbar-left{display:flex;align-items:baseline;gap:12px}
+    .topbar-brand{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;background:linear-gradient(135deg,#E89B2D,#F5C26B,#0D7377);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .topbar-sub{font-size:10px;color:rgba(255,255,255,.25);letter-spacing:3px;text-transform:uppercase;font-weight:400}
+    .topbar-tabs{display:flex;background:rgba(255,255,255,.05);border-radius:12px;padding:3px;border:1px solid rgba(255,255,255,.06)}
+    .tt{padding:8px 22px;border:none;border-radius:9px;font-family:'Inter';font-size:12px;font-weight:600;cursor:pointer;transition:all .35s cubic-bezier(.16,1,.3,1);color:rgba(255,255,255,.3);background:transparent}
+    .tt.a-both{background:linear-gradient(135deg,#E89B2D,#0D7377);color:#fff;box-shadow:0 3px 12px rgba(100,100,60,.2)}
+    .tt.a-temple{background:linear-gradient(135deg,#E89B2D,#D4872A);color:#fff;box-shadow:0 3px 12px rgba(232,155,45,.2)}
+    .tt.a-teal{background:linear-gradient(135deg,#0D7377,#0A5E61);color:#fff;box-shadow:0 3px 12px rgba(13,115,119,.2)}
+    .tt:hover:not([class*="a-"]){color:rgba(255,255,255,.5);background:rgba(255,255,255,.03)}
+
+    /* ─── Main Content ─── */
+    .main{padding-top:72px;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:60px;padding-left:20px;padding-right:20px;padding-bottom:40px;transition:all .4s}
+
+    /* ─── Phone Column ─── */
+    .phone-col{display:flex;flex-direction:column;align-items:center;gap:12px;transition:all .5s cubic-bezier(.16,1,.3,1)}
+    .phone-col.hidden{display:none!important}
+    .col-label{font-size:16px;font-weight:700;text-align:center}
+    .col-sub{font-size:10px;color:rgba(255,255,255,.2);text-transform:uppercase;letter-spacing:2px;text-align:center;margin-top:2px}
+
+    /* Phone */
+    .phone{width:375px;height:780px;border-radius:28px;overflow:hidden;position:relative;background:#000;box-shadow:0 0 0 2px #2a2a2a,0 0 0 4px #151515,0 24px 60px rgba(0,0,0,.45);transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s}
+    .phone:hover{transform:translateY(-4px)}
+    .temple-col .phone:hover{box-shadow:0 0 0 2px #3a3a3a,0 0 0 4px #151515,0 32px 80px rgba(0,0,0,.5),0 0 50px rgba(232,155,45,.04)}
+    .teal-col .phone:hover{box-shadow:0 0 0 2px #3a3a3a,0 0 0 4px #151515,0 32px 80px rgba(0,0,0,.5),0 0 50px rgba(13,115,119,.04)}
+    .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:130px;height:28px;background:#000;border-radius:0 0 16px 16px;z-index:30}
+    .screen{width:100%;height:100%;overflow-y:auto;scroll-behavior:smooth}
+    .screen::-webkit-scrollbar{width:0}
+
+    /* ─── DS Panel ─── */
+    .ds-panel{
+      width:340px;align-self:center;
+      background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+      border-radius:24px;padding:28px 24px;backdrop-filter:blur(20px);
+      opacity:0;max-height:0;overflow:hidden;display:none;
+      transition:all .5s cubic-bezier(.16,1,.3,1);pointer-events:none;
+    }
+    .ds-panel.visible{opacity:1;max-height:900px;overflow:visible;pointer-events:auto;display:block}
+    .ds-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:24px 24px 0 0}
+    .ds-panel.ds-temple::before{background:linear-gradient(90deg,#E89B2D,#6B1D2A)}
+    .ds-panel.ds-teal::before{background:linear-gradient(90deg,#0D7377,#3D9E8F)}
+    .ds-panel{position:relative}
+
+    .ds-title{font-size:20px;font-weight:800;margin-bottom:4px}
+    .ds-desc{font-size:12px;color:rgba(255,255,255,.35);line-height:1.65;margin-bottom:18px}
+    .ds-sec{margin-bottom:16px}
+    .ds-sec-t{font-size:9px;font-weight:700;color:rgba(255,255,255,.2);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+    .ds-colors{display:flex;gap:8px;flex-wrap:wrap}
+    .ds-c{display:flex;flex-direction:column;align-items:center;gap:3px}
+    .ds-sw{width:38px;height:38px;border-radius:10px;border:2px solid rgba(255,255,255,.07);transition:transform .2s;cursor:pointer}
+    .ds-sw:hover{transform:scale(1.15) rotate(3deg)}
+    .ds-cn{font-size:9px;color:rgba(255,255,255,.25)}
+    .ds-ch{font-size:8px;color:rgba(255,255,255,.15);font-family:monospace}
+    .ds-type{margin-bottom:8px;padding:10px 12px;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid rgba(255,255,255,.04)}
+    .ds-tl{font-size:9px;color:rgba(255,255,255,.2);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px}
+    .ds-tp{color:rgba(255,255,255,.75);line-height:1.3}
+    .ds-mood{display:flex;gap:5px;flex-wrap:wrap}
+    .ds-tag{padding:4px 10px;border-radius:16px;font-size:10px;font-weight:600;border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.4)}
+    .ds-btn-preview{padding:10px;border-radius:14px;text-align:center;font-size:11px;font-weight:700}
+    .ds-nav-desc{font-size:11px;color:rgba(255,255,255,.3);line-height:1.5}
+    .ds-comp{padding:10px 12px;background:rgba(255,255,255,.02);border-radius:10px;border:1px solid rgba(255,255,255,.04);margin-bottom:6px}
+    .ds-comp-label{font-size:9px;color:rgba(255,255,255,.2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+    .ds-comp-val{font-size:12px;color:rgba(255,255,255,.5)}
+
+    /* ═══ THEME VARS ═══ */
+    .t-temple{--p:#E58A00;--ph:#CC7A00;--pl:rgba(229,138,0,.1);--pg:rgba(229,138,0,.18);--acc:#6B1D2A;--bg:#F5EFE6;--card:#FFFFFF;--t1:#2D1F14;--t2:#7A6555;--t3:#B0A090;--badge:#1B7A3D;--nav-bg:#FFFCF5;--nav-a:#E58A00;--nav-i:#C4B8A8;--brd:#E8DCC8;--hdr:#F5EFE6;--tab-a:rgba(229,138,0,.1);--tab-ac:#CC7A00;--cs:0 2px 16px rgba(60,40,20,.08)}
+    .t-teal{--p:#0D7377;--ph:#0A5E61;--pl:rgba(13,115,119,.08);--pg:rgba(13,115,119,.15);--acc:#3D9E8F;--warm:#C8944A;--bg:#F2F7F7;--card:#FFFFFF;--t1:#152A30;--t2:#4A6670;--t3:#95ADB5;--badge:#0D7377;--nav-bg:#FFFFFF;--nav-a:#0D7377;--nav-i:#A8BFC5;--brd:#D0E4E2;--hdr:#F2F7F7;--tab-a:rgba(13,115,119,.1);--tab-ac:#0F766E;--cs:0 2px 16px rgba(13,115,119,.05)}
+
+    .screen{background:var(--bg)}
+
+    /* Status Bar */
+    .sbar{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 0;height:50px;background:var(--hdr);z-index:20;position:relative}
+    .sbar .time{font-size:15px;font-weight:600;color:var(--t1)}
+    .sbar .icons{display:flex;gap:5px;align-items:center}
+    .sbar .icons svg{width:15px;height:15px;fill:var(--t1)}
+
+    /* Top section */
+    .top-sec{background:var(--hdr);padding-bottom:12px;position:sticky;top:0;z-index:10}
+    .top-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 8px}
+    .ib{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--brd);cursor:pointer;color:var(--t1);transition:all .25s}
+    .ib:hover{background:var(--pl)}
+    .top-bar h1{font-size:18px;font-weight:700;color:var(--t1)}
+    .tabs{display:flex;margin:0 20px;background:var(--card);border:1.5px solid var(--brd);border-radius:14px;overflow:hidden}
+    .tab{flex:1;padding:10px 0;font-size:12px;font-weight:600;color:var(--t3);cursor:pointer;border:none;background:transparent;font-family:inherit;transition:all .3s;text-align:center;z-index:1}
+    .t-teal .tab{color:#A8BFC5}
+    .t-teal .tab.active{color:#0F766E;font-weight:700}
+    .tab.active{color:var(--tab-ac);background:var(--tab-a)}
+
+    /* Calendar */
+    .cal-hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 4px}
+    .cal-hdr .mo{font-size:15px;font-weight:700;color:var(--t1)}
+    .cal-hdr .vc{font-size:12px;font-weight:600;color:var(--p);cursor:pointer}
+    .dswrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 0 12px;scrollbar-width:none}
+    .dswrap::-webkit-scrollbar{display:none}
+    .dstrip{display:flex;gap:6px;padding:0 20px;width:max-content}
+    .di{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:50px;padding:8px 6px 10px;border-radius:16px;cursor:pointer;transition:all .3s cubic-bezier(.16,1,.3,1);user-select:none}
+    .di:hover:not(.sel){background:var(--pl)}
+    .di:active{transform:scale(.92)}
+    .di .dl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+    .di .dn{font-size:20px;font-weight:700;color:var(--t1)}
+    .di.sel{background:var(--p);box-shadow:0 4px 16px var(--pg);animation:dpop .35s cubic-bezier(.16,1,.3,1)}
+    @keyframes dpop{0%{transform:scale(.85)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+    .di.sel .dl,.di.sel .dn{color:#fff}
+    .di .dot{width:4px;height:4px;border-radius:50%;background:transparent}
+    .di.sel .dot{background:rgba(255,255,255,.6)}
+
+    /* Temple section */
+    .tsec{padding:4px 20px}
+    .thdr{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .tav{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid var(--brd)}
+    .tav svg{width:20px;height:20px;opacity:.4}
+    .tname{font-size:15px;font-weight:700;color:var(--t1);line-height:1.2}
+    .tloc{font-size:11px;color:var(--t2);margin-top:2px}
+    .t-temple .tname{font-family:'Inter',sans-serif;font-size:15px;font-weight:700}
+    .t-temple .sname{font-family:'Inter',sans-serif;font-size:14px;font-weight:700}
+    .t-teal .top-bar h1{font-family:'DM Sans',sans-serif}
+    .t-teal .tname{font-family:'DM Sans',sans-serif;font-weight:700}
+    .t-teal .sname{font-family:'DM Sans',sans-serif;font-weight:700;letter-spacing:-.2px}
+
+    /* Seva Card */
+    .sc{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--cs);border:1px solid var(--brd);transition:all .3s cubic-bezier(.16,1,.3,1);animation:cardIn .4s ease-out both}
+    .sc:nth-child(2){animation-delay:.06s}.sc:nth-child(3){animation-delay:.12s}
+    @keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .sc:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--pg)}
+    .stop{display:flex;gap:12px;margin-bottom:12px}
+    .simg{width:72px;height:72px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .simg svg{width:26px;height:26px;opacity:.2}
+    .sdet{flex:1}
+    .snr{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .sname{font-size:14px;font-weight:700;color:var(--t1);line-height:1.3}
+    .badge{font-size:9px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--badge);color:#fff;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;flex-shrink:0;position:relative;overflow:hidden}
+    .badge::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);animation:shim 3s ease-in-out infinite}
+    @keyframes shim{0%,100%{left:-100%}50%{left:100%}}
+    .t-teal .badge{border-radius:4px;letter-spacing:1px}
+    .stm{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:11px;color:var(--t2)}
+    .stm svg{width:13px;height:13px;opacity:.45;flex-shrink:0}
+    .spr{margin-top:4px;font-size:16px;font-weight:800;color:var(--p)}
+    .spr span{font-size:11px;font-weight:400;color:var(--t3)}
+
+    /* Book Btn */
+    .bbtn{display:block;width:100%;padding:13px;border:none;border-radius:14px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;position:relative;overflow:hidden;transition:all .3s cubic-bezier(.16,1,.3,1)}
+    .bbtn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transform:translateX(-100%);transition:transform .5s}
+    .bbtn:hover::after{transform:translateX(100%)}
+    .bbtn:hover{transform:translateY(-1px);box-shadow:0 4px 20px var(--pg)}
+    .bbtn:active{transform:scale(.97)}
+    .t-temple .bbtn{background:linear-gradient(135deg,#E58A00,#CC7A00);border-radius:14px}
+    .t-teal .bbtn{background:linear-gradient(135deg,#0D7377,#0A6265,#1A8A7A);border-radius:12px;letter-spacing:.5px;font-size:14px;padding:14px;box-shadow:0 4px 16px rgba(13,115,119,.2)}
+
+    /* View by Sevas */
+    .view-sevas{display:none}
+    .seva-group{padding:4px 20px;margin-bottom:4px}
+    .seva-group-title{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;padding-left:2px}
+    .t-temple .seva-group-title{color:var(--ph);letter-spacing:2px}
+    .t-teal .seva-group-title{color:var(--p);font-family:'DM Sans',sans-serif}
+    .sc-compact{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:var(--cs);border:1px solid var(--brd);display:flex;align-items:center;gap:12px;transition:all .3s cubic-bezier(.16,1,.3,1);animation:cardIn .4s ease-out both;cursor:pointer}
+    .sc-compact:hover{transform:translateX(4px);box-shadow:0 6px 20px var(--pg)}
+    .sc-compact .simg{width:52px;height:52px;border-radius:12px}
+    .sc-compact .simg svg{width:20px;height:20px}
+    .sc-compact .sc-info{flex:1}
+    .sc-compact .sname{font-size:13px}
+    .sc-compact .sc-meta{display:flex;align-items:center;gap:8px;margin-top:3px}
+    .sc-compact .sc-temple-tag{font-size:10px;color:var(--t3);background:var(--pl);padding:2px 8px;border-radius:6px;font-weight:500}
+    .sc-compact .stm{margin-top:2px;font-size:10px}
+    .sc-compact .sc-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+    .sc-compact .spr{font-size:14px;margin-top:0}
+    .sc-compact .badge{font-size:8px;padding:2px 6px}
+
+    /* ═══ BOTTOM NAV ═══ */
+    /* Temple */
+    .t-temple .bnav{display:flex;justify-content:space-around;align-items:center;padding:0 12px;height:68px;background:linear-gradient(180deg,#FFFDF8,#FFF8EE);border-top:1px solid var(--brd);position:sticky;bottom:0;box-shadow:0 -8px 30px rgba(232,155,45,.06)}
+    .t-temple .ni{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:6px 14px;position:relative;transition:all .3s cubic-bezier(.16,1,.3,1);border-radius:14px}
+    .t-temple .ni:active{transform:scale(.88)}
+    .t-temple .ni .nic{width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--nav-i);transition:all .3s}
+    .t-temple .ni .nic svg{width:22px;height:22px;transition:all .3s}
+    .t-temple .ni .nil{font-size:10px;font-weight:600;color:var(--nav-i);transition:all .3s}
+    .t-temple .ni.act{background:rgba(232,155,45,.1)}
+    .t-temple .ni.act .nic{color:#E89B2D;transform:translateY(-1px)}
+    .t-temple .ni.act .nil{color:#D4872A;font-weight:700}
+    .t-temple .ni.act::before{content:'';position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:24px;height:3px;background:linear-gradient(90deg,#E89B2D,#F0B854);border-radius:0 0 3px 3px;animation:barG .35s cubic-bezier(.16,1,.3,1)}
+    @keyframes barG{from{width:0;opacity:0}to{width:24px;opacity:1}}
+
+    /* Teal */
+    .t-teal .bnav{display:flex;justify-content:space-around;align-items:center;margin:0 16px 12px;padding:0 8px;height:56px;background:#FFFFFF;border-radius:20px;position:sticky;bottom:12px;box-shadow:0 4px 24px rgba(0,0,0,.08),0 0 0 1px rgba(13,115,119,.06)}
+    .t-teal .ni{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:6px 16px;position:relative;transition:all .3s cubic-bezier(.16,1,.3,1)}
+    .t-teal .ni:active{transform:scale(.85)}
+    .t-teal .ni .nic{width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--nav-i);transition:all .35s cubic-bezier(.16,1,.3,1);padding:4px;border-radius:10px}
+    .t-teal .ni .nic svg{width:20px;height:20px;transition:all .3s}
+    .t-teal .ni .nil{font-size:9px;font-weight:600;color:var(--nav-i);transition:all .3s;font-family:'DM Sans',sans-serif}
+    .t-teal .ni.act .nic{color:#0D7377;background:rgba(13,115,119,.1);width:40px;height:28px;border-radius:14px;transform:translateY(-2px)}
+    .t-teal .ni.act .nil{color:#0D7377;font-weight:700}
+    .t-teal .ni.act::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:5px;height:5px;background:#0D7377;border-radius:50%;animation:dotI .3s cubic-bezier(.16,1,.3,1)}
+    .t-teal .di.sel .dot{background:#C8944A}
+    .t-teal .spr{color:#0D7377}
+    .t-teal .badge{background:linear-gradient(135deg,#0D7377,#1A8A7A)}
+    @keyframes dotI{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+
+    /* Image colors */
+    .si1{background:linear-gradient(145deg,#F0D5A8,#D4A574)}.si2{background:linear-gradient(145deg,#E8D5C0,#C8B090)}
+    .si3{background:linear-gradient(145deg,#F0C890,#D4A060)}.ti1{background:linear-gradient(145deg,#A8D8D5,#6DB8B2)}
+    .ti2{background:linear-gradient(145deg,#B8E0D8,#80C4BC)}.ti3{background:linear-gradient(145deg,#90D0C8,#5AA8A0)}
+    .ta1{background:linear-gradient(135deg,#E8C5A0,#D4A574)}.ta2{background:linear-gradient(135deg,#D4C4A0,#B8A880)}
+    .tc1{background:linear-gradient(135deg,#7ABFBF,#4DA8A5)}.tc2{background:linear-gradient(135deg,#6BADA8,#3D9590)}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ═══ SEARCH OVERLAY ═══ */
+    .search-overlay{
+      position:absolute;inset:0;z-index:50;
+      background:var(--bg);
+      transform:translateY(100%);opacity:0;
+      transition:all .4s cubic-bezier(.16,1,.3,1);
+      pointer-events:none;overflow-y:auto;
+    }
+    .search-overlay.open{transform:translateY(0);opacity:1;pointer-events:auto}
+    .search-top{padding:56px 20px 12px;background:var(--hdr);position:sticky;top:0;z-index:2}
+    .search-bar-row{display:flex;align-items:center;gap:10px}
+    .search-input-wrap{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--brd);border-radius:14px;padding:10px 14px;transition:border-color .3s}
+    .search-input-wrap:focus-within{border-color:var(--p)}
+    .search-input-wrap svg{width:16px;height:16px;color:var(--t3);flex-shrink:0}
+    .search-input{border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;color:var(--t1);width:100%;font-weight:500}
+    .search-input::placeholder{color:var(--t3)}
+    .search-cancel{border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--p);cursor:pointer;padding:8px;white-space:nowrap}
+    .search-tags{display:flex;gap:6px;padding:12px 0 4px;overflow-x:auto;scrollbar-width:none}
+    .search-tags::-webkit-scrollbar{display:none}
+    .search-tag{padding:6px 14px;border-radius:20px;font-size:11px;font-weight:600;border:1.5px solid var(--brd);color:var(--t2);white-space:nowrap;cursor:pointer;transition:all .25s;flex-shrink:0}
+    .search-tag:hover,.search-tag.active{background:var(--pl);border-color:var(--p);color:var(--p)}
+    .search-body{padding:16px 20px}
+    .search-section-title{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;padding-top:4px}
+    .search-result{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid var(--brd);border-radius:14px;margin-bottom:8px;transition:all .3s;cursor:pointer;animation:cardIn .35s ease-out both}
+    .search-result:nth-child(2){animation-delay:.05s}
+    .search-result:nth-child(3){animation-delay:.1s}
+    .search-result:nth-child(4){animation-delay:.15s}
+    .search-result:hover{transform:translateX(4px);box-shadow:0 4px 16px var(--pg)}
+    .sr-img{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .sr-img svg{width:18px;height:18px;opacity:.2}
+    .sr-info{flex:1}
+    .sr-name{font-size:13px;font-weight:700;color:var(--t1)}
+    .sr-meta{font-size:11px;color:var(--t3);margin-top:2px}
+    .sr-right{font-size:14px;font-weight:800;color:var(--p)}
+    .t-temple .sr-name{font-family:'Inter',sans-serif;font-size:13px;font-weight:700}
+    .t-teal .sr-name{font-family:'DM Sans',sans-serif}
+    .search-empty{text-align:center;padding:40px 20px}
+    .search-empty-icon{font-size:40px;opacity:.15;margin-bottom:12px;display:block}
+    .search-empty-text{font-size:13px;color:var(--t3)}
+    .search-recent{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer;transition:background .2s;margin-bottom:4px}
+    .search-recent:hover{background:var(--pl)}
+    .search-recent svg{width:16px;height:16px;color:var(--t3);flex-shrink:0}
+    .search-recent span{font-size:13px;color:var(--t2);font-weight:500}
+
+    @media(max-width:900px){.main{flex-direction:column;align-items:center}.ds-panel{display:none!important}}
+  </style>
+</head>
+<body>
+
+<div class="ambient"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+<!-- Fixed Top Bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-brand">Aikyam</div>
+    <div class="topbar-sub">Theme Workshop</div>
+  </div>
+  <div class="topbar-tabs">
+    <button class="tt a-both" onclick="toggle('both')">Compare Both</button>
+    <button class="tt" onclick="toggle('temple')">Temple Experience</button>
+    <button class="tt" onclick="toggle('teal')">Modern Spiritual</button>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main" id="main">
+
+  <!-- TEMPLE -->
+  <div class="phone-col temple-col" id="col-temple">
+    <div><div class="col-label">Temple Experience</div><div class="col-sub">Saffron &bull; Maroon &bull; Warm</div></div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen t-temple">
+        <div class="sbar"><span class="time">9:41</span><span class="icons"><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.24 4.24 0 00-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></span></div>
+        <div class="top-sec">
+          <div class="top-bar"><button class="ib"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Book a Seva</h1><button class="ib"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></button></div>
+          <div class="tabs"><button class="tab active" data-view="temple">View by Temple</button><button class="tab" data-view="sevas">View by Sevas</button></div>
+        </div>
+        <div class="cal-hdr"><span class="mo">October 2023</span><span class="vc">View Calendar</span></div>
+        <div class="dswrap"><div class="dstrip">
+          <div class="di"><span class="dl">Sun</span><span class="dn">22</span><span class="dot"></span></div><div class="di"><span class="dl">Mon</span><span class="dn">23</span><span class="dot"></span></div><div class="di sel"><span class="dl">Tue</span><span class="dn">24</span><span class="dot"></span></div><div class="di"><span class="dl">Wed</span><span class="dn">25</span><span class="dot"></span></div><div class="di"><span class="dl">Thu</span><span class="dn">26</span><span class="dot"></span></div><div class="di"><span class="dl">Fri</span><span class="dn">27</span><span class="dot"></span></div><div class="di"><span class="dl">Sat</span><span class="dn">28</span><span class="dot"></span></div><div class="di"><span class="dl">Sun</span><span class="dn">29</span><span class="dot"></span></div><div class="di"><span class="dl">Mon</span><span class="dn">30</span><span class="dot"></span></div><div class="di"><span class="dl">Tue</span><span class="dn">31</span><span class="dot"></span></div>
+        </div></div>
+        <div class="view-temple">
+          <div class="tsec"><div class="thdr"><div class="tav ta1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L6 7v2h12V7l-6-5zM5 10v11h2v-5h3v5h4v-5h3v5h2V10H5z"/></svg></div><div><div class="tname">Sri Vara Siddhi Vinayaka</div><div class="tloc">Jalahalli, Bengaluru</div></div></div>
+            <div class="sc"><div class="stop"><div class="simg si1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sdet"><div class="snr"><div class="sname">Morning<br>Abhishekam</div><div class="badge">Available</div></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>06:00 AM — 06:45 AM</div><div class="spr">₹200 <span>/ person</span></div></div></div><button class="bbtn">Book for Today</button></div>
+            <div class="sc"><div class="stop"><div class="simg si2"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sdet"><div class="snr"><div class="sname">Sankalpa<br>Archana</div></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>08:30 AM — 08:45 AM</div><div class="spr">₹120 <span>/ person</span></div></div></div><button class="bbtn">Book for Today</button></div>
+          </div>
+          <div class="tsec"><div class="thdr"><div class="tav ta2"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L6 7v2h12V7l-6-5zM5 10v11h2v-5h3v5h4v-5h3v5h2V10H5z"/></svg></div><div><div class="tname">Kashi Vishwanath</div><div class="tloc">Varanasi, UP</div></div></div>
+            <div class="sc"><div class="stop"><div class="simg si3"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sdet"><div class="snr"><div class="sname">Evening<br>Ganga Aarti</div><div class="badge">Available</div></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>06:00 PM — 07:00 PM</div><div class="spr">₹500 <span>/ person</span></div></div></div><button class="bbtn">Book for Today</button></div>
+          </div>
+        </div>
+        <div class="view-sevas">
+          <div class="seva-group"><div class="seva-group-title">Abhishekam</div>
+            <div class="sc-compact"><div class="simg si1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sc-info"><div class="sname">Morning Abhishekam</div><div class="sc-meta"><span class="sc-temple-tag">Sri Vara Siddhi Vinayaka</span></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>06:00 — 06:45 AM</div></div><div class="sc-right"><div class="spr">₹200</div><div class="badge">Available</div></div></div>
+            <div class="sc-compact"><div class="simg si3"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sc-info"><div class="sname">Rudrabhishekam</div><div class="sc-meta"><span class="sc-temple-tag">Kashi Vishwanath</span></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>07:00 — 08:00 AM</div></div><div class="sc-right"><div class="spr">₹350</div><div class="badge">Available</div></div></div>
+          </div>
+          <div class="seva-group"><div class="seva-group-title">Archana</div>
+            <div class="sc-compact"><div class="simg si2"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sc-info"><div class="sname">Sankalpa Archana</div><div class="sc-meta"><span class="sc-temple-tag">Sri Vara Siddhi Vinayaka</span></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>08:30 — 08:45 AM</div></div><div class="sc-right"><div class="spr">₹120</div></div></div>
+            <div class="sc-compact"><div class="simg si1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sc-info"><div class="sname">Sahasranama Archana</div><div class="sc-meta"><span class="sc-temple-tag">Kashi Vishwanath</span></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>09:00 — 09:30 AM</div></div><div class="sc-right"><div class="spr">₹200</div><div class="badge">Available</div></div></div>
+          </div>
+          <div class="seva-group"><div class="seva-group-title">Aarti</div>
+            <div class="sc-compact"><div class="simg si3"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sc-info"><div class="sname">Evening Ganga Aarti</div><div class="sc-meta"><span class="sc-temple-tag">Kashi Vishwanath</span></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>06:00 — 07:00 PM</div></div><div class="sc-right"><div class="spr">₹500</div><div class="badge">Available</div></div></div>
+          </div>
+        </div>
+        <div style="height:16px"></div>
+        <div class="bnav">
+          <div class="ni act"><span class="nic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><span class="nil">Home</span></div>
+          <div class="ni"><span class="nic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="nil">Agenda</span></div>
+          <div class="ni"><span class="nic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21V8l9-6 9 6v13"/><path d="M9 21v-6h6v6"/></svg></span><span class="nil">Temples</span></div>
+          <div class="ni"><span class="nic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="nil">My Sevas</span></div>
+        </div>
+
+        <!-- Search Overlay -->
+        <div class="search-overlay" id="search-temple">
+          <div class="search-top">
+            <div class="search-bar-row">
+              <div class="search-input-wrap">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input class="search-input" type="text" placeholder="Search sevas, temples..." data-screen="temple">
+              </div>
+              <button class="search-cancel" onclick="closeSearch('temple')">Cancel</button>
+            </div>
+            <div class="search-tags">
+              <div class="search-tag active">All</div>
+              <div class="search-tag">Abhishekam</div>
+              <div class="search-tag">Archana</div>
+              <div class="search-tag">Aarti</div>
+              <div class="search-tag">Homam</div>
+              <div class="search-tag">Prasadam</div>
+            </div>
+          </div>
+          <div class="search-body" id="search-body-temple">
+            <div class="search-section-title">Recent Searches</div>
+            <div class="search-recent"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Morning Abhishekam</span></div>
+            <div class="search-recent"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Ganga Aarti</span></div>
+            <div class="search-recent"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Kashi Vishwanath</span></div>
+            <div style="height:20px"></div>
+            <div class="search-section-title">Popular Sevas</div>
+            <div class="search-result"><div class="sr-img si1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sr-info"><div class="sr-name">Morning Abhishekam</div><div class="sr-meta">Sri Vara Siddhi Vinayaka &bull; 06:00 AM</div></div><div class="sr-right">₹200</div></div>
+            <div class="search-result"><div class="sr-img si3"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sr-info"><div class="sr-name">Evening Ganga Aarti</div><div class="sr-meta">Kashi Vishwanath &bull; 06:00 PM</div></div><div class="sr-right">₹500</div></div>
+            <div class="search-result"><div class="sr-img si2"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sr-info"><div class="sr-name">Sankalpa Archana</div><div class="sr-meta">Sri Vara Siddhi Vinayaka &bull; 08:30 AM</div></div><div class="sr-right">₹120</div></div>
+            <div class="search-result"><div class="sr-img si1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sr-info"><div class="sr-name">Rudrabhishekam</div><div class="sr-meta">Kashi Vishwanath &bull; 07:00 AM</div></div><div class="sr-right">₹350</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DS Panel: Temple (appears right of temple phone) -->
+  <div class="ds-panel ds-temple" id="ds-temple">
+    <div class="ds-title" style="color:#E58A00">Temple Experience</div>
+    <div class="ds-desc">Rooted in tradition. Warm, devotional tones that evoke the sacred atmosphere — oil lamps, sandalwood, and marigold garlands.</div>
+    <div class="ds-sec"><div class="ds-sec-t">Color Palette</div><div class="ds-colors">
+      <div class="ds-c"><div class="ds-sw" style="background:#E58A00"></div><div class="ds-cn">Saffron</div><div class="ds-ch">#E58A00</div></div>
+      <div class="ds-c"><div class="ds-sw" style="background:#6B1D2A"></div><div class="ds-cn">Maroon</div><div class="ds-ch">#6B1D2A</div></div>
+      <div class="ds-c"><div class="ds-sw" style="background:#1B7A3D"></div><div class="ds-cn">Sacred</div><div class="ds-ch">#1B7A3D</div></div>
+      <div class="ds-c"><div class="ds-sw" style="background:#FDF5E6"></div><div class="ds-cn">Cream</div><div class="ds-ch">#FDF5E6</div></div>
+      <div class="ds-c"><div class="ds-sw" style="background:#2D1F14"></div><div class="ds-cn">Earth</div><div class="ds-ch">#2D1F14</div></div>
+    </div></div>
+    <div class="ds-sec"><div class="ds-sec-t">Typography</div>
+      <div class="ds-type"><div class="ds-tl">Heading — Inter</div><div class="ds-tp" style="font-family:'Inter',sans-serif;font-size:18px;font-weight:700">Sri Vara Siddhi Vinayaka</div></div>
+      <div class="ds-type"><div class="ds-tl">Body — Inter</div><div class="ds-tp" style="font-family:'Inter';font-size:13px">Jalahalli, Bengaluru</div></div>
+    </div>
+    <div class="ds-sec"><div class="ds-sec-t">Mood & Feel</div><div class="ds-mood">
+      <div class="ds-tag" style="border-color:rgba(232,155,45,.3);color:#E89B2D">Traditional</div>
+      <div class="ds-tag" style="border-color:rgba(232,155,45,.3);color:#E89B2D">Devotional</div>
+      <div class="ds-tag" style="border-color:rgba(232,155,45,.3);color:#E89B2D">Warm</div>
+      <div class="ds-tag" style="border-color:rgba(232,155,45,.3);color:#E89B2D">Ornate</div>
+      <div class="ds-tag" style="border-color:rgba(232,155,45,.3);color:#E89B2D">Serif</div>
+    </div></div>
+    <div class="ds-sec"><div class="ds-sec-t">Navigation</div><div class="ds-nav-desc">Top bar indicator + warm pill BG. Flat bottom edge with warm glow shadow.</div></div>
+    <div class="ds-sec"><div class="ds-sec-t">Components</div>
+      <div class="ds-comp"><div class="ds-comp-label">Cards</div><div class="ds-comp-val">18px radius, warm shadow, cream bg</div></div>
+      <div class="ds-comp"><div class="ds-comp-label">Buttons</div><div class="ds-comp-val">Gradient saffron, 14px radius, full-width</div></div>
+      <div class="ds-comp"><div class="ds-comp-label">Badges</div><div class="ds-comp-val">6px radius, green (#1B7A3D), shimmer</div></div>
+    </div>
+  </div>
+
+  <!-- DS Panel: Teal (appears left of teal phone) -->
+  <div class="ds-panel ds-teal" id="ds-teal">
+    <div class="ds-title" style="color:#0D7377">Modern Spiritual</div>
+    <div class="ds-desc">Clean, contemporary, and mindful. Minimal layouts with calming teal tones — accented by a warm saffron dot for emotional grounding.</div>
+    <div class="ds-sec"><div class="ds-sec-t">Color Palette</div><div class="ds-colors">
+      <div class="ds-c"><div class="ds-sw" style="background:#0D7377"></div><div class="ds-cn">Teal</div><div class="ds-ch">#0D7377</div></div>
+      <div class="ds-c"><div class="ds-sw" style="background:#3D9E8F"></div><div class="ds-cn">Sage</div><div class="ds-ch">#3D9E8F</div></div>
+      <div class="ds-c"><div class="ds-sw" style="background:#152A30"></div><div class="ds-cn">Indigo</div><div class="ds-ch">#152A30</div></div>
+      <div class="ds-c"><div class="ds-sw" style="background:#F2F7F7"></div><div class="ds-cn">Mist</div><div class="ds-ch">#F2F7F7</div></div>
+      <div class="ds-c"><div class="ds-sw" style="background:#D0E4E2"></div><div class="ds-cn">Border</div><div class="ds-ch">#D0E4E2</div></div>
+      <div class="ds-c"><div class="ds-sw" style="background:#C8944A"></div><div class="ds-cn">Warm</div><div class="ds-ch">#C8944A</div></div>
+    </div></div>
+    <div class="ds-sec"><div class="ds-sec-t">Typography</div>
+      <div class="ds-type"><div class="ds-tl">Heading — DM Sans</div><div class="ds-tp" style="font-family:'DM Sans';font-size:18px;font-weight:700">Sri Vara Siddhi Vinayaka</div></div>
+      <div class="ds-type"><div class="ds-tl">Body — Inter</div><div class="ds-tp" style="font-family:'Inter';font-size:13px">Jalahalli, Bengaluru</div></div>
+    </div>
+    <div class="ds-sec"><div class="ds-sec-t">Mood & Feel</div><div class="ds-mood">
+      <div class="ds-tag" style="border-color:rgba(13,115,119,.3);color:#0D7377">Contemporary</div>
+      <div class="ds-tag" style="border-color:rgba(13,115,119,.3);color:#0D7377">Minimal</div>
+      <div class="ds-tag" style="border-color:rgba(13,115,119,.3);color:#0D7377">Calm</div>
+      <div class="ds-tag" style="border-color:rgba(13,115,119,.3);color:#0D7377">Sans-Serif</div>
+      <div class="ds-tag" style="border-color:rgba(13,115,119,.3);color:#0D7377">Airy</div>
+    </div></div>
+    <div class="ds-sec"><div class="ds-sec-t">Navigation</div><div class="ds-nav-desc">Floating pill bar, rounded corners, teal pill icon highlight + dot indicator. Elevated above content.</div></div>
+    <div class="ds-sec"><div class="ds-sec-t">Components</div>
+      <div class="ds-comp"><div class="ds-comp-label">Cards</div><div class="ds-comp-val">18px radius, subtle teal shadow, white bg</div></div>
+      <div class="ds-comp"><div class="ds-comp-label">Buttons</div><div class="ds-comp-val">Gradient teal, 12px radius, tight spacing</div></div>
+      <div class="ds-comp"><div class="ds-comp-label">Badges</div><div class="ds-comp-val">4px radius, teal (#0D7377), uppercase</div></div>
+    </div>
+  </div>
+
+  <!-- TEAL -->
+  <div class="phone-col teal-col" id="col-teal">
+    <div><div class="col-label">Modern Spiritual</div><div class="col-sub">Deep Teal &bull; Indigo &bull; Cool</div></div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen t-teal">
+        <div class="sbar"><span class="time">9:41</span><span class="icons"><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.24 4.24 0 00-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></span></div>
+        <div class="top-sec">
+          <div class="top-bar"><button class="ib"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Book a Seva</h1><button class="ib"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></button></div>
+          <div class="tabs"><button class="tab active" data-view="temple">View by Temple</button><button class="tab" data-view="sevas">View by Sevas</button></div>
+        </div>
+        <div class="cal-hdr"><span class="mo">October 2023</span><span class="vc">View Calendar</span></div>
+        <div class="dswrap"><div class="dstrip">
+          <div class="di"><span class="dl">Sun</span><span class="dn">22</span><span class="dot"></span></div><div class="di"><span class="dl">Mon</span><span class="dn">23</span><span class="dot"></span></div><div class="di sel"><span class="dl">Tue</span><span class="dn">24</span><span class="dot"></span></div><div class="di"><span class="dl">Wed</span><span class="dn">25</span><span class="dot"></span></div><div class="di"><span class="dl">Thu</span><span class="dn">26</span><span class="dot"></span></div><div class="di"><span class="dl">Fri</span><span class="dn">27</span><span class="dot"></span></div><div class="di"><span class="dl">Sat</span><span class="dn">28</span><span class="dot"></span></div><div class="di"><span class="dl">Sun</span><span class="dn">29</span><span class="dot"></span></div><div class="di"><span class="dl">Mon</span><span class="dn">30</span><span class="dot"></span></div><div class="di"><span class="dl">Tue</span><span class="dn">31</span><span class="dot"></span></div>
+        </div></div>
+        <div class="view-temple">
+          <div class="tsec"><div class="thdr"><div class="tav tc1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L6 7v2h12V7l-6-5zM5 10v11h2v-5h3v5h4v-5h3v5h2V10H5z"/></svg></div><div><div class="tname">Sri Vara Siddhi Vinayaka</div><div class="tloc">Jalahalli, Bengaluru</div></div></div>
+            <div class="sc"><div class="stop"><div class="simg ti1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sdet"><div class="snr"><div class="sname">Morning<br>Abhishekam</div><div class="badge">Available</div></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>06:00 AM — 06:45 AM</div><div class="spr">₹200 <span>/ person</span></div></div></div><button class="bbtn">Book for Today</button></div>
+            <div class="sc"><div class="stop"><div class="simg ti2"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sdet"><div class="snr"><div class="sname">Sankalpa<br>Archana</div></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>08:30 AM — 08:45 AM</div><div class="spr">₹120 <span>/ person</span></div></div></div><button class="bbtn">Book for Today</button></div>
+          </div>
+          <div class="tsec"><div class="thdr"><div class="tav tc2"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L6 7v2h12V7l-6-5zM5 10v11h2v-5h3v5h4v-5h3v5h2V10H5z"/></svg></div><div><div class="tname">Kashi Vishwanath</div><div class="tloc">Varanasi, UP</div></div></div>
+            <div class="sc"><div class="stop"><div class="simg ti3"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sdet"><div class="snr"><div class="sname">Evening<br>Ganga Aarti</div><div class="badge">Available</div></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>06:00 PM — 07:00 PM</div><div class="spr">₹500 <span>/ person</span></div></div></div><button class="bbtn">Book for Today</button></div>
+          </div>
+        </div>
+        <div class="view-sevas">
+          <div class="seva-group"><div class="seva-group-title">Abhishekam</div>
+            <div class="sc-compact"><div class="simg ti1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sc-info"><div class="sname">Morning Abhishekam</div><div class="sc-meta"><span class="sc-temple-tag">Sri Vara Siddhi Vinayaka</span></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>06:00 — 06:45 AM</div></div><div class="sc-right"><div class="spr">₹200</div><div class="badge">Available</div></div></div>
+            <div class="sc-compact"><div class="simg ti3"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sc-info"><div class="sname">Rudrabhishekam</div><div class="sc-meta"><span class="sc-temple-tag">Kashi Vishwanath</span></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>07:00 — 08:00 AM</div></div><div class="sc-right"><div class="spr">₹350</div><div class="badge">Available</div></div></div>
+          </div>
+          <div class="seva-group"><div class="seva-group-title">Archana</div>
+            <div class="sc-compact"><div class="simg ti2"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sc-info"><div class="sname">Sankalpa Archana</div><div class="sc-meta"><span class="sc-temple-tag">Sri Vara Siddhi Vinayaka</span></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>08:30 — 08:45 AM</div></div><div class="sc-right"><div class="spr">₹120</div></div></div>
+            <div class="sc-compact"><div class="simg ti1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sc-info"><div class="sname">Sahasranama Archana</div><div class="sc-meta"><span class="sc-temple-tag">Kashi Vishwanath</span></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>09:00 — 09:30 AM</div></div><div class="sc-right"><div class="spr">₹200</div><div class="badge">Available</div></div></div>
+          </div>
+          <div class="seva-group"><div class="seva-group-title">Aarti</div>
+            <div class="sc-compact"><div class="simg ti3"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sc-info"><div class="sname">Evening Ganga Aarti</div><div class="sc-meta"><span class="sc-temple-tag">Kashi Vishwanath</span></div><div class="stm"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>06:00 — 07:00 PM</div></div><div class="sc-right"><div class="spr">₹500</div><div class="badge">Available</div></div></div>
+          </div>
+        </div>
+        <div style="height:16px"></div>
+        <div class="bnav">
+          <div class="ni act"><span class="nic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><span class="nil">Home</span></div>
+          <div class="ni"><span class="nic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="nil">Agenda</span></div>
+          <div class="ni"><span class="nic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21V8l9-6 9 6v13"/><path d="M9 21v-6h6v6"/></svg></span><span class="nil">Temples</span></div>
+          <div class="ni"><span class="nic"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="nil">My Sevas</span></div>
+        </div>
+
+        <!-- Search Overlay -->
+        <div class="search-overlay" id="search-teal">
+          <div class="search-top">
+            <div class="search-bar-row">
+              <div class="search-input-wrap">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input class="search-input" type="text" placeholder="Search sevas, temples..." data-screen="teal">
+              </div>
+              <button class="search-cancel" onclick="closeSearch('teal')">Cancel</button>
+            </div>
+            <div class="search-tags">
+              <div class="search-tag active">All</div>
+              <div class="search-tag">Abhishekam</div>
+              <div class="search-tag">Archana</div>
+              <div class="search-tag">Aarti</div>
+              <div class="search-tag">Homam</div>
+              <div class="search-tag">Prasadam</div>
+            </div>
+          </div>
+          <div class="search-body" id="search-body-teal">
+            <div class="search-section-title">Recent Searches</div>
+            <div class="search-recent"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Morning Abhishekam</span></div>
+            <div class="search-recent"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Ganga Aarti</span></div>
+            <div class="search-recent"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Kashi Vishwanath</span></div>
+            <div style="height:20px"></div>
+            <div class="search-section-title">Popular Sevas</div>
+            <div class="search-result"><div class="sr-img ti1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sr-info"><div class="sr-name">Morning Abhishekam</div><div class="sr-meta">Sri Vara Siddhi Vinayaka &bull; 06:00 AM</div></div><div class="sr-right">₹200</div></div>
+            <div class="search-result"><div class="sr-img ti3"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sr-info"><div class="sr-name">Evening Ganga Aarti</div><div class="sr-meta">Kashi Vishwanath &bull; 06:00 PM</div></div><div class="sr-right">₹500</div></div>
+            <div class="search-result"><div class="sr-img ti2"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sr-info"><div class="sr-name">Sankalpa Archana</div><div class="sr-meta">Sri Vara Siddhi Vinayaka &bull; 08:30 AM</div></div><div class="sr-right">₹120</div></div>
+            <div class="search-result"><div class="sr-img ti1"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-1.1 0-2 .9-2 2v2H7v3H5v2h2v2H5v2h2v5h10v-5h2v-2h-2v-2h2v-2h-2V7h-3V5c0-1.1-.9-2-2-2z"/></svg></div><div class="sr-info"><div class="sr-name">Rudrabhishekam</div><div class="sr-meta">Kashi Vishwanath &bull; 07:00 AM</div></div><div class="sr-right">₹350</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggle(mode){
+    const btns=document.querySelectorAll('.tt');
+    const cT=document.getElementById('col-temple'),cL=document.getElementById('col-teal');
+    const dsT=document.getElementById('ds-temple'),dsL=document.getElementById('ds-teal');
+    btns.forEach(b=>b.className='tt');
+
+    if(mode==='both'){
+      btns[0].classList.add('a-both');
+      cT.classList.remove('hidden');cL.classList.remove('hidden');
+      dsT.classList.remove('visible');dsL.classList.remove('visible');
+    } else if(mode==='temple'){
+      btns[1].classList.add('a-temple');
+      cT.classList.remove('hidden');cL.classList.add('hidden');
+      dsT.classList.add('visible');dsL.classList.remove('visible');
+    } else {
+      btns[2].classList.add('a-teal');
+      cL.classList.remove('hidden');cT.classList.add('hidden');
+      dsL.classList.add('visible');dsT.classList.remove('visible');
+    }
+  }
+
+  // Date selection
+  document.querySelectorAll('.dstrip').forEach(s=>{s.querySelectorAll('.di').forEach(d=>{d.addEventListener('click',()=>{s.querySelectorAll('.di').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');d.style.animation='none';d.offsetHeight;d.style.animation=''})})});
+
+  // Tabs
+  document.querySelectorAll('.tabs').forEach(tg=>{tg.querySelectorAll('.tab').forEach(tab=>{tab.addEventListener('click',()=>{tg.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');const scr=tg.closest('.screen');const vT=scr.querySelector('.view-temple'),vS=scr.querySelector('.view-sevas');if(tab.dataset.view==='sevas'){vT.style.display='none';vS.style.display='block';vS.querySelectorAll('.sc-compact').forEach(c=>{c.style.animation='none';c.offsetHeight;c.style.animation=''})}else{vT.style.display='block';vS.style.display='none';vT.querySelectorAll('.sc').forEach(c=>{c.style.animation='none';c.offsetHeight;c.style.animation=''})}})})});
+
+  // Bottom nav
+  document.querySelectorAll('.bnav').forEach(nav=>{nav.querySelectorAll('.ni').forEach(item=>{item.addEventListener('click',()=>{nav.querySelectorAll('.ni').forEach(n=>n.classList.remove('act'));item.classList.add('act')})})});
+
+  // Center selected date
+  document.querySelectorAll('.dswrap').forEach(w=>{const sel=w.querySelector('.di.sel');if(sel)setTimeout(()=>{w.scrollTo({left:sel.offsetLeft-w.offsetWidth/2+sel.offsetWidth/2,behavior:'smooth'})},400)});
+
+  // Search
+  function openSearch(id){document.getElementById('search-'+id).classList.add('open');const inp=document.querySelector('#search-'+id+' .search-input');setTimeout(()=>inp.focus(),350)}
+  function closeSearch(id){document.getElementById('search-'+id).classList.remove('open')}
+
+  // Search icon clicks
+  document.querySelectorAll('.t-temple .ib:last-child').forEach(btn=>{btn.addEventListener('click',()=>openSearch('temple'))});
+  document.querySelectorAll('.t-teal .ib:last-child').forEach(btn=>{btn.addEventListener('click',()=>openSearch('teal'))});
+
+  // Search tag toggle
+  document.querySelectorAll('.search-tags').forEach(tg=>{tg.querySelectorAll('.search-tag').forEach(tag=>{tag.addEventListener('click',()=>{tg.querySelectorAll('.search-tag').forEach(t=>t.classList.remove('active'));tag.classList.add('active')})})});
+
+  // Simulated search typing
+  document.querySelectorAll('.search-input').forEach(input=>{
+    input.addEventListener('input',function(){
+      const id=this.dataset.screen;
+      const body=document.getElementById('search-body-'+id);
+      const q=this.value.toLowerCase().trim();
+      if(!q){body.querySelectorAll('.search-result,.search-recent,.search-section-title').forEach(el=>el.style.display='');return}
+      body.querySelectorAll('.search-recent,.search-section-title').forEach(el=>el.style.display='none');
+      body.querySelectorAll('.search-result').forEach(r=>{
+        const name=r.querySelector('.sr-name').textContent.toLowerCase();
+        const meta=r.querySelector('.sr-meta').textContent.toLowerCase();
+        r.style.display=(name.includes(q)||meta.includes(q))?'':'none';
+        if(r.style.display===''){r.style.animation='none';r.offsetHeight;r.style.animation=''}
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
